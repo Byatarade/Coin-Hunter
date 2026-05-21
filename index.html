@@ -20,21 +20,251 @@
         align-items: center;
         height: 100vh; /* biar full tinggi */
         overflow: hidden; /* biar gak scroll2 */
+        background: #000;
       }
 
       canvas {
         display: block;
+      }
+
+      /* Game wrapper & container */
+      #game-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      #game-container {
+        /* size will be set dynamically by the scaling script */
+        display: block;
+      }
+
+      /* Mobile controls overlay */
+      #mobile-controls {
+        --ctl-size: clamp(52px, 14vmin, 76px);
+        --ctl-gap: clamp(6px, 1.5vmin, 10px);
+        --pad-inset: max(12px, env(safe-area-inset-left, 0px));
+        position: absolute;
+        inset: auto 0 0 0;
+        display: none;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px var(--pad-inset)
+          max(14px, env(safe-area-inset-bottom, 0px))
+          max(12px, env(safe-area-inset-right, 0px));
+        pointer-events: none;
+        z-index: 9999;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: min(100%, 1024px);
+        margin: 0 auto;
+      }
+
+      #mobile-controls.is-visible {
+        display: flex;
+      }
+
+      #mobile-controls .control-zone {
+        pointer-events: auto;
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* D-pad cluster (left) */
+      #mobile-controls .dpad {
+        display: grid;
+        grid-template-columns: var(--ctl-size) var(--ctl-size);
+        grid-template-rows: var(--ctl-size) var(--ctl-size);
+        gap: var(--ctl-gap);
+        align-items: center;
+        justify-items: center;
+      }
+
+      #mobile-controls .dpad .ctl.up {
+        grid-column: 1 / 3;
+        justify-self: center;
+      }
+
+      #mobile-controls .dpad .ctl.left {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      #mobile-controls .dpad .ctl.right {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      /* Direction buttons */
+      #mobile-controls .ctl {
+        width: var(--ctl-size);
+        height: var(--ctl-size);
+        min-width: 48px;
+        min-height: 48px;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.12);
+        background: radial-gradient(
+          circle at 35% 30%,
+          rgba(255, 255, 255, 0.22),
+          rgba(255, 255, 255, 0.06) 55%,
+          rgba(0, 0, 0, 0.35)
+        );
+        color: rgba(255, 255, 255, 0.95);
+        font-size: clamp(18px, 5vmin, 24px);
+        font-weight: 700;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.45),
+          inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        -webkit-tap-highlight-color: transparent;
+        transition:
+          transform 120ms ease,
+          box-shadow 120ms ease,
+          border-color 120ms ease,
+          background 120ms ease;
+      }
+
+      #mobile-controls .ctl .ctl-icon {
+        display: block;
+        pointer-events: none;
+      }
+
+      #mobile-controls .ctl:active,
+      #mobile-controls .ctl.active {
+        transform: scale(0.92);
+        border-color: rgba(255, 200, 100, 0.45);
+        box-shadow:
+          0 4px 12px rgba(0, 0, 0, 0.5),
+          inset 0 2px 8px rgba(0, 0, 0, 0.25);
+        background: radial-gradient(
+          circle at 35% 30%,
+          rgba(255, 220, 140, 0.35),
+          rgba(255, 255, 255, 0.1) 50%,
+          rgba(0, 0, 0, 0.4)
+        );
+      }
+
+      /* Action button (right) */
+      #mobile-controls .action-zone {
+        display: flex;
+        align-items: flex-end;
+        padding-bottom: calc(var(--ctl-size) * 0.15);
+      }
+
+      #mobile-controls .ctl.action {
+        --action-size: clamp(64px, 18vmin, 92px);
+        width: var(--action-size);
+        height: var(--action-size);
+        min-width: 56px;
+        min-height: 56px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 180, 80, 0.35);
+        background: radial-gradient(
+          circle at 32% 28%,
+          #ffd080 0%,
+          #ff8c3c 45%,
+          #e84a20 85%
+        );
+        box-shadow:
+          0 12px 32px rgba(255, 90, 40, 0.35),
+          0 4px 12px rgba(0, 0, 0, 0.4),
+          inset 0 2px 8px rgba(255, 255, 255, 0.25);
+        color: #fff;
+        font-size: clamp(13px, 3.5vmin, 16px);
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      #mobile-controls .ctl.action:active,
+      #mobile-controls .ctl.action.active {
+        transform: scale(0.9);
+        box-shadow:
+          0 6px 16px rgba(255, 90, 40, 0.25),
+          inset 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Portrait: tighter layout, smaller gap */
+      @media (max-width: 768px) and (orientation: portrait) {
+        #mobile-controls {
+          --ctl-size: clamp(48px, 13vw, 68px);
+          padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+        }
+      }
+
+      /* Landscape phone: compact vertical space */
+      @media (max-width: 768px) and (orientation: landscape) {
+        #mobile-controls {
+          --ctl-size: clamp(44px, 12vh, 60px);
+          padding: 8px max(16px, env(safe-area-inset-right, 0px))
+            max(8px, env(safe-area-inset-bottom, 0px))
+            max(16px, env(safe-area-inset-left, 0px));
+        }
+
+        #mobile-controls .action-zone {
+          padding-bottom: 0;
+        }
+
+        #mobile-controls .ctl.action {
+          --action-size: clamp(52px, 14vh, 72px);
+        }
+      }
+
+      /* Very narrow screens */
+      @media (max-width: 360px) {
+        #mobile-controls {
+          --ctl-gap: 4px;
+          gap: 8px;
+        }
       }
     </style>
 
     <title>Coin Hunter</title>
   </head>
   <body>
+    <div id="game-wrapper">
+      <div id="game-container"></div>
+
+      <!-- Mobile controls (touch / pointer) -->
+      <div id="mobile-controls" role="group" aria-label="Kontrol game">
+        <div class="control-zone dpad" aria-label="Navigasi">
+          <button type="button" class="ctl up" data-key="ArrowUp" aria-label="Lompat">
+            <span class="ctl-icon" aria-hidden="true">▲</span>
+          </button>
+          <button type="button" class="ctl left" data-key="ArrowLeft" aria-label="Kiri">
+            <span class="ctl-icon" aria-hidden="true">◀</span>
+          </button>
+          <button type="button" class="ctl right" data-key="ArrowRight" aria-label="Kanan">
+            <span class="ctl-icon" aria-hidden="true">▶</span>
+          </button>
+        </div>
+        <div class="control-zone action-zone">
+          <button type="button" class="ctl action" data-key=" " aria-label="Serang">
+            <span class="ctl-label">GO</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script>
+      // Create the Phaser game (do not change game logic)
       const config = {
         type: Phaser.AUTO,
         width: 1024,
         height: 768,
+        parent: 'game-container',
         scene: [scenePlay],
         physics: {
           default: "arcade",
@@ -48,6 +278,126 @@
         },
       };
       const game = new Phaser.Game(config);
+
+      // Responsive scaling: scale the canvas visually to fit the viewport
+      (function makeResponsive() {
+        const baseW = layoutSize.w || 1024;
+        const baseH = layoutSize.h || 768;
+
+        function applyScale() {
+          const canvas = document.querySelector('#game-container canvas');
+          if (!canvas) return;
+          const scale = Math.min(window.innerWidth / baseW, window.innerHeight / baseH);
+          // Center container and set transform-origin to top left to keep layout predictable
+          canvas.style.transformOrigin = 'top left';
+          canvas.style.transform = `scale(${scale})`;
+          // Set container size so that layout stays centered
+          const container = document.getElementById('game-container');
+          container.style.width = baseW * scale + 'px';
+          container.style.height = baseH * scale + 'px';
+        }
+
+        // Try applying scale on animation frames until canvas exists
+        const maxRetries = 60;
+        let tries = 0;
+        const tid = setInterval(() => {
+          applyScale();
+          tries++;
+          if (document.querySelector('#game-container canvas') || tries > maxRetries) {
+            clearInterval(tid);
+          }
+        }, 100);
+
+        window.addEventListener('resize', applyScale);
+        window.addEventListener('orientationchange', applyScale);
+      })();
+
+      // Mobile control buttons: emit keyboard events so existing input handlers work
+      (function bindMobileControls() {
+        const controls = document.getElementById('mobile-controls');
+        if (!controls) return;
+
+        const MOBILE_MAX = 768;
+        const activeButtons = new Map();
+
+        function sendKey(key, type) {
+          const ev = new KeyboardEvent(type, { key: key, bubbles: true });
+          window.dispatchEvent(ev);
+        }
+
+        function isMobileViewport() {
+          return window.innerWidth <= MOBILE_MAX;
+        }
+
+        function updateVisibility() {
+          controls.classList.toggle('is-visible', isMobileViewport());
+        }
+
+        function pressButton(btn) {
+          const key = btn.getAttribute('data-key');
+          if (!key || activeButtons.has(btn)) return;
+          sendKey(key, 'keydown');
+          btn.classList.add('active');
+          activeButtons.set(btn, key);
+        }
+
+        function releaseButton(btn) {
+          const key = activeButtons.get(btn);
+          if (!key) return;
+          sendKey(key, 'keyup');
+          btn.classList.remove('active');
+          activeButtons.delete(btn);
+        }
+
+        function releaseAll() {
+          activeButtons.forEach((key, btn) => {
+            sendKey(key, 'keyup');
+            btn.classList.remove('active');
+          });
+          activeButtons.clear();
+        }
+
+        controls.addEventListener('pointerdown', (e) => {
+          const btn = e.target.closest('button[data-key]');
+          if (!btn) return;
+          e.preventDefault();
+          if (btn.setPointerCapture && e.pointerId != null) {
+            try {
+              btn.setPointerCapture(e.pointerId);
+            } catch (_) {}
+          }
+          pressButton(btn);
+        });
+
+        controls.addEventListener('pointerup', (e) => {
+          const btn = e.target.closest('button[data-key]');
+          if (btn) releaseButton(btn);
+        });
+
+        controls.addEventListener('pointercancel', (e) => {
+          const btn = e.target.closest('button[data-key]');
+          if (btn) releaseButton(btn);
+        });
+
+        controls.addEventListener('pointerleave', (e) => {
+          if (e.buttons !== 0) return;
+          const btn = e.target.closest('button[data-key]');
+          if (btn) releaseButton(btn);
+        });
+
+        window.addEventListener('blur', releaseAll);
+        window.addEventListener('resize', updateVisibility);
+        window.addEventListener('orientationchange', updateVisibility);
+        updateVisibility();
+
+        controls.addEventListener(
+          'touchstart',
+          (e) => {
+            if (e.target.closest('button[data-key]')) e.preventDefault();
+          },
+          { passive: false }
+        );
+      })();
     </script>
   </body>
 </html>
